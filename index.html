@@ -39,6 +39,11 @@
       margin-top: 0.5rem;
       border-radius: 5px;
     }
+    .bac-details {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #444;
+    }
   </style>
 </head>
 <body>
@@ -74,6 +79,7 @@
 
     <h2>Taux estimé</h2>
     <div id="bacDisplay">0.000 g/L</div>
+    <div class="bac-details" id="bacDetails"></div>
     <small>Actualisé toutes les 5 secondes</small>
   </div>
 
@@ -126,7 +132,23 @@
         if (current > 0) total += current;
       }
 
+      // Affichage principal
       document.getElementById("bacDisplay").innerText = total.toFixed(3) + " g/L";
+
+      // Détails supplémentaires : en ‰, %o, mg/dL
+      const perMille = total.toFixed(2); // g/L ≈ ‰
+      const percent = (total / 10).toFixed(3); // %
+      const mgPerDl = (total * 100).toFixed(1); // 1 g/L = 100 mg/dL
+
+      let hoursToZero = (total / eliminationRate).toFixed(2);
+      const hours = Math.floor(hoursToZero);
+      const minutes = Math.round((hoursToZero - hours) * 60);
+
+      document.getElementById("bacDetails").innerHTML = `
+        ≈ <strong>${perMille}</strong> ‰ — <strong>${percent}</strong>% — <strong>${mgPerDl}</strong> mg/dL<br/>
+        Temps estimé avant 0 : <strong>${hours}h ${minutes}min</strong><br/>
+        Seuil légal en France : <strong>0.5 g/L</strong> (0.2 pour permis probatoire)
+      `;
     }
 
     setInterval(computeBAC, 5000);
